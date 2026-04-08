@@ -1,0 +1,188 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Quote Management API",
+    "version": "1.0.0",
+    "description": "見積管理の公開用サンプル仕様"
+  },
+  "paths": {
+    "/api/quotes": {
+      "get": {
+        "summary": "見積一覧取得",
+        "parameters": [
+          { "name": "project_name", "in": "query", "schema": { "type": "string" } },
+          { "name": "partner_name", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/QuoteStatus" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QuoteListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "見積作成",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/QuotePayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QuoteRecord" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quotes/{id}": {
+      "get": {
+        "summary": "見積詳細取得",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QuoteRecord" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "見積更新",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/QuotePayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QuoteRecord" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "見積削除",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "204": { "description": "No Content" }
+        }
+      }
+    },
+    "/api/quotes/{id}/convert": {
+      "post": {
+        "summary": "見積を売上へ変換",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "Converted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revenue_id": { "type": "string" }
+                  },
+                  "required": ["revenue_id"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "QuoteStatus": {
+        "type": "string",
+        "enum": ["draft", "review", "approved", "accepted", "rejected"]
+      },
+      "LineItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "quantity": { "type": "number" },
+          "unit_price": { "type": "number" },
+          "amount": { "type": "number" },
+          "delivery_date": { "type": "string", "format": "date" },
+          "is_direct_shipment": { "type": "boolean" }
+        },
+        "required": ["id", "code", "name", "quantity", "unit_price", "amount"]
+      },
+      "QuotePayload": {
+        "type": "object",
+        "properties": {
+          "project_name": { "type": "string" },
+          "partner_name": { "type": "string" },
+          "partner_contact_name": { "type": "string" },
+          "request_department": { "type": "string" },
+          "owner_name": { "type": "string" },
+          "reference_number": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/QuoteStatus" },
+          "quote_date": { "type": "string", "format": "date" },
+          "valid_until": { "type": "string", "format": "date" },
+          "delivery_location": { "type": "string" },
+          "special_pricing": { "type": "boolean" },
+          "quote_requested": { "type": "boolean" },
+          "prime_vendor": { "type": "string" },
+          "subcontractor": { "type": "string" },
+          "receiver_name": { "type": "string" },
+          "notes": { "type": "string" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LineItem" }
+          }
+        },
+        "required": ["project_name", "partner_name", "reference_number", "status", "items"]
+      },
+      "QuoteRecord": {
+        "allOf": [
+          { "$ref": "#/components/schemas/QuotePayload" },
+          {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" }
+            },
+            "required": ["id"]
+          }
+        ]
+      },
+      "QuoteListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/QuoteRecord" }
+          }
+        },
+        "required": ["data"]
+      }
+    }
+  }
+}

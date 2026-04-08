@@ -1,0 +1,174 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Revenue Management API",
+    "version": "1.0.0",
+    "description": "売上管理の公開用サンプル仕様"
+  },
+  "paths": {
+    "/api/revenue": {
+      "get": {
+        "summary": "売上一覧取得",
+        "parameters": [
+          { "name": "project_name", "in": "query", "schema": { "type": "string" } },
+          {
+            "name": "delivery_status",
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/DeliveryStatus" }
+          },
+          {
+            "name": "billing_status",
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/BillingStatus" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RevenueListResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "売上作成",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RevenuePayload" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RevenueRecord" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/revenue/{id}": {
+      "get": {
+        "summary": "売上詳細取得",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RevenueRecord" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "売上更新",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RevenuePayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RevenueRecord" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "売上削除",
+        "description": "未納品の売上のみ削除可能",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "204": { "description": "No Content" },
+          "409": { "description": "削除不可状態" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DeliveryStatus": {
+        "type": "string",
+        "enum": ["undelivered", "partial", "delivered"]
+      },
+      "BillingStatus": {
+        "type": "string",
+        "enum": ["not_billed", "partial", "billed"]
+      },
+      "TransactionCategory": {
+        "type": "string",
+        "enum": ["credit", "cash", "return", "adjustment"]
+      },
+      "RevenuePayload": {
+        "type": "object",
+        "properties": {
+          "source_quote_id": { "type": "string" },
+          "project_name": { "type": "string" },
+          "partner_name": { "type": "string" },
+          "partner_contact_name": { "type": "string" },
+          "request_department": { "type": "string" },
+          "owner_name": { "type": "string" },
+          "reference_number": { "type": "string" },
+          "sales_date": { "type": "string", "format": "date" },
+          "shipping_date": { "type": "string", "format": "date" },
+          "delivery_requested_date": { "type": "string", "format": "date" },
+          "delivery_status": { "$ref": "#/components/schemas/DeliveryStatus" },
+          "billing_status": { "$ref": "#/components/schemas/BillingStatus" },
+          "transaction_category": { "$ref": "#/components/schemas/TransactionCategory" },
+          "receiving_signature_complete": { "type": "boolean" },
+          "receiving_signature_date": { "type": "string", "format": "date" },
+          "notes": { "type": "string" }
+        },
+        "required": [
+          "project_name",
+          "partner_name",
+          "reference_number",
+          "sales_date",
+          "delivery_status",
+          "billing_status",
+          "transaction_category"
+        ]
+      },
+      "RevenueRecord": {
+        "allOf": [
+          { "$ref": "#/components/schemas/RevenuePayload" },
+          {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" }
+            },
+            "required": ["id"]
+          }
+        ]
+      },
+      "RevenueListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RevenueRecord" }
+          }
+        },
+        "required": ["data"]
+      }
+    }
+  }
+}

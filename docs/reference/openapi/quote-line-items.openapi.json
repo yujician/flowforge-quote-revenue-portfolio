@@ -1,0 +1,58 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Quote Line Item API",
+    "version": "1.0.0",
+    "description": "見積明細の公開用サンプル仕様"
+  },
+  "paths": {
+    "/api/quote-line-items": {
+      "get": {
+        "summary": "見積明細一覧取得",
+        "parameters": [
+          { "name": "quote_id", "in": "query", "schema": { "type": "string" } },
+          { "name": "code", "in": "query", "schema": { "type": "string" } },
+          { "name": "name", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/QuoteLineItem" }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "QuoteLineItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "quote_id": { "type": "string" },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "quantity": { "type": "number" },
+          "unit_price": { "type": "number" },
+          "amount": { "type": "number" },
+          "delivery_date": { "type": "string", "format": "date" },
+          "is_direct_shipment": { "type": "boolean" }
+        },
+        "required": ["id", "quote_id", "code", "name", "quantity", "unit_price", "amount"]
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Revenue Line Item API",
+    "version": "1.0.0",
+    "description": "売上明細の公開用サンプル仕様"
+  },
+  "paths": {
+    "/api/revenue-line-items": {
+      "get": {
+        "summary": "売上明細一覧取得",
+        "parameters": [
+          { "name": "revenue_id", "in": "query", "schema": { "type": "string" } },
+          { "name": "code", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/RevenueLineItem" }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RevenueLineItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "revenue_id": { "type": "string" },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "quantity": { "type": "number" },
+          "unit_price": { "type": "number" },
+          "amount": { "type": "number" },
+          "delivery_date": { "type": "string", "format": "date" },
+          "is_direct_shipment": { "type": "boolean" }
+        },
+        "required": ["id", "revenue_id", "code", "name", "quantity", "unit_price", "amount"]
+      }
+    }
+  }
+}
